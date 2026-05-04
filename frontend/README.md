@@ -1,6 +1,6 @@
 # Frontend
 
-React + TypeScript UI for entering an address and displaying resolved context.
+React + TypeScript UI for entering an address and displaying lookup results.
 
 ## Scripts
 ```bash

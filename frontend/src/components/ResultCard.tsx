@@ -7,7 +7,7 @@ type Props = {
 export function ResultCard({ data }: Props) {
   return (
     <div className="card result">
-      <h2>Resolved Address Context</h2>
+      <h2>Lookup Result</h2>
       <p>
         <strong>Latitude:</strong> {data.location.latitude}
       </p>

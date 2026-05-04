@@ -1,6 +1,6 @@
 # Backend
 
-AWS Lambda backend for address context resolution.
+AWS Lambda backend for NSW address lookup.
 
 ## Responsibilities
 - Validate incoming `address` query parameter

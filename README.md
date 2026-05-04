@@ -1,6 +1,6 @@
-# NSW Address Context Resolver
+# NSW Address Lookup
 
-A lightweight full-stack assessment project that resolves a NSW address into coordinates and administrative context (suburb + state electoral district) using NSW Spatial Services APIs.
+A lightweight full-stack assessment project that looks up a NSW address into coordinates and administrative details (suburb + state electoral district) using NSW Spatial Services APIs.
 
 ## Features
 - Address -> coordinates -> suburb + state electoral district
@@ -9,6 +9,19 @@ A lightweight full-stack assessment project that resolves a NSW address into coo
 - Structured backend error model with stable error codes
 - React UI with loading, error, and result states
 - AWS Lambda-ready handler with CORS support for Function URL
+
+## Architecture
+```text
+React UI (Vite)
+  -> GET /?address=...
+  -> GET /suggest?query=...
+Local HTTP server or Lambda Function URL
+  -> handler.ts
+  -> addressResolver.ts
+  -> spatialServicesClient.ts
+      -> NSW Geocoded Addressing Theme
+      -> NSW Administrative Boundaries Theme (Suburb + State Electoral District)
+```
 
 ## Project Structure
 ```text
@@ -74,14 +87,40 @@ VITE_API_BASE_URL="http://localhost:3000" npm run dev
 ```
 
 ## Deploy / Invoke Lambda
-1. Build backend and package Lambda handler from `backend/src/handler.ts`.
-2. Deploy to AWS Lambda (Node.js 20 runtime recommended).
-3. Configure Lambda Function URL with `NONE` authentication.
-4. Invoke:
+### Option A: Minimal AWS Console Steps (copyable)
+1. Build backend:
+```bash
+cd backend
+npm install
+npm run build
+```
+2. Package and zip:
+```bash
+cd backend
+cp package.json package-lock.json dist/
+cd dist
+npm install --omit=dev
+zip -r function.zip .
+```
+3. In AWS Console, create Lambda:
+- Runtime: `Node.js 20.x`
+- Architecture: `x86_64` (default is fine)
+- Handler: `src/handler.handler`
+4. Upload `backend/dist/function.zip` to the Lambda code package.
+5. Set environment variable (optional):
+- `UPSTREAM_TIMEOUT_MS=12000`
+6. Create Function URL:
+- Auth type: `NONE`
+- CORS: allow `GET, OPTIONS` and your frontend origin
+7. Test invoke:
 
 ```bash
 curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
 ```
+
+### Option B: Local only (assessment-acceptable)
+- Run backend locally with `npm run local:serve`
+- Point frontend to `VITE_API_BASE_URL="http://localhost:3000"`
 
 ## Assumptions and Trade-offs
 - Input matching depends on upstream address dataset quality.

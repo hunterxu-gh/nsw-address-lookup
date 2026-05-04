@@ -65,8 +65,8 @@ export default function App() {
   return (
     <main className="container">
       <header>
-        <h1>NSW Address Context Resolver</h1>
-        <p>Resolve coordinates, suburb, and state electoral district from an NSW address.</p>
+        <h1>NSW Address Lookup</h1>
+        <p>Lookup coordinates, suburb, and state electoral district from a NSW address.</p>
       </header>
 
       <AddressSearchForm
