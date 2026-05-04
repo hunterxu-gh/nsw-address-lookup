@@ -16,6 +16,7 @@ function buildGeocodeUrl(address: string): string {
     where,
     outFields: "address",
     returnGeometry: "true",
+    outSR: "4326",
     resultRecordCount: "1",
     f: "json",
   });
@@ -29,6 +30,7 @@ function buildGeocodeFuzzyUrl(address: string): string {
     where,
     outFields: "address",
     returnGeometry: "true",
+    outSR: "4326",
     resultRecordCount: "1",
     f: "json",
   });
