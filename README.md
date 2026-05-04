@@ -60,6 +60,7 @@ A lightweight full-stack assessment project that resolves a NSW address into coo
 cd backend
 npm install
 npm run typecheck
+npm run local:invoke
 ```
 
 ### Frontend
@@ -87,11 +88,15 @@ curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
 
 ## Testing
 - Backend unit tests cover resolver happy path and key not-found errors.
+- A local Lambda-style invoke script is available via `cd backend && npm run local:invoke`.
 - Manual tests should cover:
   - Valid sample address
   - Missing/empty address
   - Non-existent address
   - Upstream unavailability/timeout
+
+## Demo Support
+- Demo runbook: `docs/demo-checklist.md`
 
 ## Known Limitations
 - Ambiguous or partially formatted addresses may not resolve.

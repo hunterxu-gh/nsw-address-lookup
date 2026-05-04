@@ -23,3 +23,7 @@
 - [x] Add backend README and frontend README notes
 - [x] Add docs/architecture.md and docs/api-contract.md
 - [x] Verify code quality gates (backend typecheck/tests, frontend build)
+
+## Batch 5 - Demo Operations
+- [x] Add local Lambda-style invoke script for backend
+- [x] Add interview demo checklist/runbook
