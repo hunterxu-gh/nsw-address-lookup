@@ -43,3 +43,22 @@ Example:
   - `502` `UPSTREAM_SERVICE_ERROR`
   - `504` `UPSTREAM_TIMEOUT`
   - `500` `INTERNAL_ERROR`
+
+## Suggest Endpoint (UI Helper)
+- Method: `GET`
+- Path: `/suggest`
+- Query parameter: `query` (string, optional; suggestions return when query length >= 3)
+
+Example:
+```text
+/suggest?query=346%20PANOR
+```
+
+Success response:
+```json
+{
+  "suggestions": [
+    "346 PANORAMA AVENUE BATHURST"
+  ]
+}
+```

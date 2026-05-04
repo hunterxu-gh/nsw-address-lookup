@@ -3,6 +3,7 @@
 A lightweight full-stack assessment project that looks up a NSW address into coordinates and administrative details (suburb + state electoral district) using NSW Spatial Services APIs.
 
 ## Features
+
 - Address -> coordinates -> suburb + state electoral district
 - Geocoding lookup uses exact match first, then fuzzy fallback
 - Address autocomplete suggestions via `GET /suggest?query=...`
@@ -11,6 +12,7 @@ A lightweight full-stack assessment project that looks up a NSW address into coo
 - AWS Lambda-ready handler with CORS support for Function URL
 
 ## Architecture
+
 ```text
 React UI (Vite)
   -> GET /?address=...
@@ -24,6 +26,7 @@ Local HTTP server or Lambda Function URL
 ```
 
 ## Project Structure
+
 ```text
 .
 ├── backend
@@ -36,16 +39,20 @@ Local HTTP server or Lambda Function URL
 ```
 
 ## Tech Stack
+
 - Frontend: React + TypeScript + Vite
+- UI Components: Ant Design (explicitly allowed by the assessment)
 - Backend: AWS Lambda (Node.js/TypeScript)
 - External APIs:
   - NSW Geocoded Addressing Theme
   - NSW Administrative Boundaries Theme
 
 ## API Contract
+
 - Endpoint: `GET /?address=<string>`
 
 ### Success Response
+
 ```json
 {
   "location": {
@@ -58,6 +65,7 @@ Local HTTP server or Lambda Function URL
 ```
 
 ### Error Response
+
 ```json
 {
   "error": {
@@ -71,6 +79,7 @@ Local HTTP server or Lambda Function URL
 ## Local Run
 
 ### Backend
+
 ```bash
 cd backend
 npm install
@@ -80,6 +89,7 @@ npm run local:serve
 ```
 
 ### Frontend
+
 ```bash
 cd frontend
 npm install
@@ -91,6 +101,7 @@ Use this with `cd backend && npm run local:serve` for local integration.
 
 ## Deploy / Invoke Lambda
 ### Option A: Minimal AWS Console Steps (copyable)
+
 1. Build backend:
 ```bash
 cd backend
@@ -127,17 +138,28 @@ curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
 ```
 
 ### Option B: Local only (assessment-acceptable)
+
 - Run backend locally with `npm run local:serve`
 - Start frontend with default local API target:
   - `cd frontend && npm run dev`
 
 ## Assumptions and Trade-offs
+
 - Input matching depends on upstream address dataset quality.
 - Address normalization is conservative (trim, collapse whitespace, uppercase).
+- Input sanity checks are intentionally minimal for this assessment scope; production deployment should add stricter validation/filtering for illegal or abusive input patterns.
 - No paid services used.
 - Scope intentionally lightweight; no persistent cache.
+- Ant Design improves delivery speed and UI consistency for this assessment, with an accepted trade-off of larger frontend bundle size.
+
+## Optional UI Enhancement
+
+The frontend includes a lightweight autocomplete helper to reduce invalid exact-match queries.
+This is not required for the core assessment flow. The Lambda still accepts a plain `address`
+query parameter and returns the required JSON response.
 
 ## Testing
+
 - Backend unit tests cover resolver happy path and key not-found errors.
 - Local backend scripts are available via `cd backend && npm run local:invoke` (one-shot) and `cd backend && npm run local:serve` (HTTP endpoint for frontend).
 - Manual tests should cover:
@@ -146,10 +168,8 @@ curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
   - Non-existent address
   - Upstream unavailability/timeout
 
-## Demo Support
-- Demo runbook: `docs/demo-checklist.md`
-
 ## Known Limitations
+
 - Ambiguous or partially formatted addresses may not resolve.
 - Full suburb extraction is dataset-dependent on boundaries endpoint fields.
 - No authentication or rate limiting (aligned with assessment scope).
