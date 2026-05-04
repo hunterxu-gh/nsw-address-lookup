@@ -1,0 +1,110 @@
+# NSW Address Context Resolver
+
+A lightweight full-stack assessment project that resolves a NSW address into coordinates and administrative context (suburb + state electoral district) using NSW Spatial Services APIs.
+
+## Features
+- Address -> coordinates -> suburb + state electoral district
+- Structured backend error model with stable error codes
+- React UI with loading, error, and result states
+- AWS Lambda-ready handler with CORS support for Function URL
+
+## Project Structure
+```text
+.
+├── backend
+├── frontend
+├── docs
+├── TODO.md
+├── assessment_requirement.md
+├── demo.md
+└── implementation_plan.md
+```
+
+## Tech Stack
+- Frontend: React + TypeScript + Vite
+- Backend: AWS Lambda (Node.js/TypeScript)
+- External APIs:
+  - NSW Geocoded Addressing Theme
+  - NSW Administrative Boundaries Theme
+
+## API Contract
+- Endpoint: `GET /?address=<string>`
+
+### Success Response
+```json
+{
+  "location": {
+    "latitude": -33.4296842928957,
+    "longitude": 149.56705027262
+  },
+  "suburb": "BATHURST",
+  "stateElectoralDistrict": "BATHURST"
+}
+```
+
+### Error Response
+```json
+{
+  "error": {
+    "code": "ADDRESS_NOT_FOUND",
+    "message": "No geocoded address was found for the supplied address.",
+    "requestId": "..."
+  }
+}
+```
+
+## Local Run
+
+### Backend
+```bash
+cd backend
+npm install
+npm run typecheck
+```
+
+### Frontend
+```bash
+cd frontend
+npm install
+VITE_API_BASE_URL="<your_lambda_function_url_or_local_backend_url>" npm run dev
+```
+
+## Deploy / Invoke Lambda
+1. Build backend and package Lambda handler from `backend/src/handler.ts`.
+2. Deploy to AWS Lambda (Node.js 20 runtime recommended).
+3. Configure Lambda Function URL with `NONE` authentication.
+4. Invoke:
+
+```bash
+curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
+```
+
+## Assumptions and Trade-offs
+- Input matching depends on upstream address dataset quality.
+- Address normalization is conservative (trim, collapse whitespace, uppercase).
+- No paid services used.
+- Scope intentionally lightweight; no persistent cache.
+
+## Testing
+- Backend unit tests cover resolver happy path and key not-found errors.
+- Manual tests should cover:
+  - Valid sample address
+  - Missing/empty address
+  - Non-existent address
+  - Upstream unavailability/timeout
+
+## Known Limitations
+- Ambiguous or partially formatted addresses may not resolve.
+- Full suburb extraction is dataset-dependent on boundaries endpoint fields.
+- No authentication or rate limiting (aligned with assessment scope).
+
+## API Error Code Table (Final)
+
+| HTTP | code | message (recommended) | trigger condition |
+|---|---|---|---|
+| 400 | `INVALID_ADDRESS_INPUT` | `The 'address' query parameter is required and cannot be empty.` | Missing `address` or blank input |
+| 404 | `ADDRESS_NOT_FOUND` | `No geocoded address was found for the supplied address.` | No match from Geocoded Addressing API |
+| 404 | `BOUNDARY_NOT_FOUND` | `No administrative boundary data was found for the resolved coordinates.` | Coordinates found but boundary context missing |
+| 502 | `UPSTREAM_SERVICE_ERROR` | `Failed to retrieve data from NSW Spatial Services.` | Upstream 5xx, invalid response shape, or parse failure |
+| 504 | `UPSTREAM_TIMEOUT` | `NSW Spatial Services request timed out.` | Timeout from either upstream request |
+| 500 | `INTERNAL_ERROR` | `An unexpected error occurred.` | Unhandled exception |

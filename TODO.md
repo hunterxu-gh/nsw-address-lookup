@@ -5,21 +5,21 @@
 - [x] Create implementation TODO checklist
 
 ## Batch 2 - Backend Core (TypeScript Lambda)
-- [ ] Add backend package config and TypeScript config
-- [ ] Implement domain types and error model
-- [ ] Implement NSW Spatial Services client with timeout
-- [ ] Implement address resolver service pipeline
-- [ ] Implement Lambda handler (query param, CORS, status mapping)
-- [ ] Add unit tests for resolver logic and basic error cases
+- [x] Add backend package config and TypeScript config
+- [x] Implement domain types and error model
+- [x] Implement NSW Spatial Services client with timeout
+- [x] Implement address resolver service pipeline
+- [x] Implement Lambda handler (query param, CORS, status mapping)
+- [x] Add unit tests for resolver logic and basic error cases
 
 ## Batch 3 - Frontend Core (React + TypeScript)
-- [ ] Add frontend package config and Vite/TypeScript setup
-- [ ] Build address form + loading/error/result states
-- [ ] Integrate frontend API client with Lambda endpoint env var
-- [ ] Add minimal readable styling
+- [x] Add frontend package config and Vite/TypeScript setup
+- [x] Build address form + loading/error/result states
+- [x] Integrate frontend API client with Lambda endpoint env var
+- [x] Add minimal readable styling
 
 ## Batch 4 - Docs and Demo Readiness
-- [ ] Finalize root README with run/deploy/test instructions
-- [ ] Add backend README and frontend README notes
-- [ ] Add docs/architecture.md and docs/api-contract.md
+- [x] Finalize root README with run/deploy/test instructions
+- [x] Add backend README and frontend README notes
+- [x] Add docs/architecture.md and docs/api-contract.md
 - [ ] Verify happy path + key error scenarios manually
