@@ -12,10 +12,16 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [skipSuggestOnce, setSkipSuggestOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ResolveResponse | null>(null);
 
   useEffect(() => {
+    if (skipSuggestOnce) {
+      setSkipSuggestOnce(false);
+      return;
+    }
+
     if (address.trim().length < 3) {
       setSuggestions([]);
       return;
@@ -72,6 +78,7 @@ export default function App() {
         onSelectSuggestion={(value) => {
           setAddress(value);
           setSuggestions([]);
+          setSkipSuggestOnce(true);
         }}
         onSubmit={onSubmit}
         onUseSample={() => setAddress(SAMPLE_ADDRESS)}

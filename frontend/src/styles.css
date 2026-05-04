@@ -37,13 +37,17 @@ form label {
   margin-bottom: 8px;
 }
 
+.autocomplete {
+  position: relative;
+}
+
 form input {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid #9ca3af;
   border-radius: 8px;
   padding: 10px 12px;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
 .hint {
@@ -54,12 +58,19 @@ form input {
 
 .suggestions {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
   border: 1px solid #d1d5db;
   border-radius: 8px;
+  background: #ffffff;
   max-height: 220px;
   overflow-y: auto;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  box-shadow: 0 10px 25px rgba(17, 24, 39, 0.15);
 }
 
 .suggestion-item {
@@ -69,6 +80,7 @@ form input {
   background: #ffffff;
   color: #111827;
   border-bottom: 1px solid #e5e7eb;
+  padding: 10px 12px;
 }
 
 .suggestion-item:hover {

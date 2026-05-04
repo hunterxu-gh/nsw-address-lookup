@@ -28,29 +28,32 @@ export function AddressSearchForm({
       className="card"
     >
       <label htmlFor="address-input">Address</label>
-      <input
-        id="address-input"
-        value={address}
-        onChange={(event) => onAddressChange(event.target.value)}
-        placeholder="346 PANORAMA AVENUE BATHURST"
-        disabled={loading}
-      />
+      <div className="autocomplete">
+        <input
+          id="address-input"
+          value={address}
+          onChange={(event) => onAddressChange(event.target.value)}
+          placeholder="346 PANORAMA AVENUE BATHURST"
+          disabled={loading}
+          autoComplete="off"
+        />
+        {!loading && suggestions.length > 0 ? (
+          <ul className="suggestions" role="listbox">
+            {suggestions.map((item) => (
+              <li key={item}>
+                <button
+                  type="button"
+                  className="suggestion-item"
+                  onClick={() => onSelectSuggestion(item)}
+                >
+                  {item}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
       {!loading && suggestionsLoading ? <p className="hint">Searching addresses...</p> : null}
-      {!loading && suggestions.length > 0 ? (
-        <ul className="suggestions">
-          {suggestions.map((item) => (
-            <li key={item}>
-              <button
-                type="button"
-                className="suggestion-item"
-                onClick={() => onSelectSuggestion(item)}
-              >
-                {item}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
       <div className="actions">
         <button type="submit" disabled={loading}>
           {loading ? "Resolving..." : "Resolve"}
