@@ -44,7 +44,7 @@ export function AddressSearchForm({
           notFoundContent={
             suggestionsLoading ? <Spin size="small" /> : showNoResult ? <span className="hint">No results found</span> : null
           }
-          dropdownMatchSelectWidth
+          popupMatchSelectWidth
           className="address-autocomplete"
         >
           <Input
