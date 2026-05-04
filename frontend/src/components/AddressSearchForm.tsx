@@ -39,7 +39,9 @@ export function AddressSearchForm({
           options={suggestions.map((item) => ({ value: item, label: item }))}
           onSelect={(value) => onSelectSuggestion(value)}
           onChange={(value) => onAddressChange(value)}
-          notFoundContent={suggestionsLoading ? <Spin size="small" /> : null}
+          notFoundContent={
+            suggestionsLoading ? <Spin size="small" /> : null
+          }
           dropdownMatchSelectWidth
           className="address-autocomplete"
         >

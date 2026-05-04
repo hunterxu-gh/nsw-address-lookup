@@ -3,7 +3,7 @@ import { resolveAddress, suggestAddresses } from "./api";
 import { AddressSearchForm } from "./components/AddressSearchForm";
 import { ErrorMessage } from "./components/ErrorMessage";
 import { ResultCard } from "./components/ResultCard";
-import { ResolveResponse } from "./types";
+import { ApiClientError, ResolveResponse } from "./types";
 
 const SAMPLE_ADDRESS = "346 PANORAMA AVENUE BATHURST";
 
@@ -14,9 +14,11 @@ export default function App() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [skipSuggestOnce, setSkipSuggestOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorJson, setErrorJson] = useState<string | null>(null);
+  const [resultStatusCode, setResultStatusCode] = useState<number | null>(null);
   const [result, setResult] = useState<ResolveResponse | null>(null);
-  const dropdownOpen =
-    address.trim().length >= 3 && (suggestionsLoading || suggestions.length > 0);
+  const hasSuggestQuery = address.trim().length >= 3;
+  const dropdownOpen = hasSuggestQuery && (suggestionsLoading || suggestions.length > 0);
 
   useEffect(() => {
     if (skipSuggestOnce) {
@@ -29,18 +31,35 @@ export default function App() {
       return;
     }
 
+    let active = true;
     const timer = window.setTimeout(async () => {
       setSuggestionsLoading(true);
-      const items = await suggestAddresses(address.trim().toUpperCase());
-      setSuggestions(items);
-      setSuggestionsLoading(false);
+      try {
+        const items = await suggestAddresses(address.trim().toUpperCase());
+        if (active) {
+          setSuggestions(items);
+        }
+      } catch {
+        if (active) {
+          setSuggestions([]);
+        }
+      } finally {
+        if (active) {
+          setSuggestionsLoading(false);
+        }
+      }
     }, 300);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [address]);
 
   async function onSubmit() {
     setError(null);
+    setErrorJson(null);
+    setResultStatusCode(null);
     setResult(null);
 
     if (!address.trim()) {
@@ -50,15 +69,20 @@ export default function App() {
 
     setLoading(true);
     try {
-      const data = await resolveAddress(address);
-      setResult(data);
+      const response = await resolveAddress(address);
+      setResult(response.data);
+      setResultStatusCode(response.statusCode);
       setSuggestions([]);
     } catch (submitError) {
-      if (submitError instanceof Error) {
-        setError(submitError.message);
-      } else {
-        setError("Unexpected error occurred.");
-      }
+      const typedError = submitError as ApiClientError;
+      setError(typedError?.message ?? "Unexpected error occurred.");
+      const errorPayload =
+        typedError?.payload ?? { message: typedError?.message ?? "Unexpected error occurred." };
+      const envelope = {
+        statusCode: typedError?.statusCode ?? null,
+        body: errorPayload,
+      };
+      setErrorJson(JSON.stringify(envelope, null, 2));
     } finally {
       setLoading(false);
     }
@@ -87,8 +111,8 @@ export default function App() {
         onUseSample={() => setAddress(SAMPLE_ADDRESS)}
       />
 
-      {error ? <ErrorMessage message={error} /> : null}
-      {result ? <ResultCard data={result} /> : null}
+      {error ? <ErrorMessage message={error} json={errorJson} /> : null}
+      {result ? <ResultCard data={result} statusCode={resultStatusCode} /> : null}
     </main>
   );
 }

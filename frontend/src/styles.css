@@ -108,6 +108,26 @@ form label {
   letter-spacing: -0.02em;
 }
 
+.result .ant-tabs-nav {
+  margin-bottom: 14px !important;
+}
+
+.result .ant-tabs-tab {
+  font-weight: 600;
+}
+
+.result .ant-tabs .ant-tabs-tab:hover {
+  color: #0f766e;
+}
+
+.result .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #0f766e;
+}
+
+.result .ant-tabs .ant-tabs-ink-bar {
+  background: #0f766e;
+}
+
 .result-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -139,6 +159,18 @@ form label {
   word-break: break-word;
 }
 
+.json-block {
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #d5dee6;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
 .result-item:nth-child(3) .result-value,
 .result-item:nth-child(4) .result-value {
   font-size: 18px;
@@ -162,6 +194,22 @@ form label {
   margin: 0;
   color: #912018;
   font-weight: 600;
+}
+
+.error-accordion {
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #f0b4b4;
+  background: #fff;
+}
+
+.error-accordion .ant-collapse-header-text {
+  font-weight: 600;
+  color: #8d251d;
+}
+
+.error-json {
+  border-color: #e8d0d0;
 }
 
 @media (max-width: 768px) {
