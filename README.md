@@ -51,6 +51,10 @@ Local HTTP server or Lambda Function URL
 
 - Endpoint: `GET /?address=<string>`
 
+## UI Screenshot
+
+![NSW Address Lookup UI](docs/screenshot.png)
+
 ### Success Response
 
 ```json
@@ -147,10 +151,12 @@ curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
 
 - Input matching depends on upstream address dataset quality.
 - Address normalization is conservative (trim, collapse whitespace, uppercase).
-- Input sanity checks are intentionally minimal for this assessment scope; production deployment should add stricter validation/filtering for illegal or abusive input patterns.
+- Input sanity checks are intentionally minimal for this assessment scope (implemented in the frontend only); production deployment should add stricter validation/filtering for illegal or abusive input patterns.
 - No paid services used.
 - Scope intentionally lightweight; no persistent cache.
 - Ant Design improves delivery speed and UI consistency for this assessment, with an accepted trade-off of larger frontend bundle size.
+- The assessment sample requests use broad query parameters (`f=geojson`, `outFields=*`), while this implementation uses optimized API calls (`f=json`, minimal `outFields`, `outSR=4326`) to reduce payload size and timeout risk.
+- Suburb and State Electoral District are resolved from dedicated Administrative Boundaries layers (Suburb layer + State Electoral District layer) for better field reliability, instead of relying on a single layer response.
 
 ## Optional UI Enhancement
 
