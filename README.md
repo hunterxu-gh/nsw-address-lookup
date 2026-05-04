@@ -86,6 +86,9 @@ npm install
 VITE_API_BASE_URL="http://localhost:3000" npm run dev
 ```
 
+If `VITE_API_BASE_URL` is not set, frontend defaults to `http://localhost:3000`.
+Use this with `cd backend && npm run local:serve` for local integration.
+
 ## Deploy / Invoke Lambda
 ### Option A: Minimal AWS Console Steps (copyable)
 1. Build backend:
@@ -109,10 +112,15 @@ zip -r function.zip .
 4. Upload `backend/dist/function.zip` to the Lambda code package.
 5. Set environment variable (optional):
 - `UPSTREAM_TIMEOUT_MS=12000`
-6. Create Function URL:
+6. Update Lambda runtime settings:
+- Timeout: `15s` (recommended minimum for this integration flow)
+- Memory: `256MB` (recommended for better network performance)
+7. Create Function URL:
 - Auth type: `NONE`
-- CORS: allow `GET, OPTIONS` and your frontend origin
-7. Test invoke:
+- CORS: choose one strategy only
+  - Strategy A (recommended): disable Function URL CORS and rely on Lambda response headers
+  - Strategy B: enable Function URL CORS and remove CORS headers from Lambda code
+8. Test invoke:
 
 ```bash
 curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
@@ -120,7 +128,8 @@ curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
 
 ### Option B: Local only (assessment-acceptable)
 - Run backend locally with `npm run local:serve`
-- Point frontend to `VITE_API_BASE_URL="http://localhost:3000"`
+- Start frontend with default local API target:
+  - `cd frontend && npm run dev`
 
 ## Assumptions and Trade-offs
 - Input matching depends on upstream address dataset quality.

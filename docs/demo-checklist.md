@@ -3,7 +3,9 @@
 ## Pre-demo setup
 - Run `cd backend && npm install && npm run test`
 - Run `cd frontend && npm install && npm run dev`
-- Ensure `VITE_API_BASE_URL` points to Lambda Function URL (or local backend endpoint)
+- Decide target backend:
+  - Local: no `VITE_API_BASE_URL` needed (defaults to `http://localhost:3000`)
+  - Lambda: set `VITE_API_BASE_URL` to Function URL before `npm run dev`
 - Keep sample address ready: `346 PANORAMA AVENUE BATHURST`
 
 ## Live demo flow
@@ -11,6 +13,15 @@
 2. Submit valid sample address and show returned location/suburb/district
 3. Submit empty input and show clear validation error
 4. Submit unknown address and show backend `ADDRESS_NOT_FOUND` handling
+
+## Lambda Demo Notes
+- Recommended Lambda settings:
+  - Timeout: `15s`
+  - Memory: `256MB`
+- CORS configuration must be single-source:
+  - Either Function URL CORS handles it
+  - Or Lambda response headers handle it
+  - Do not enable both (can produce duplicate CORS headers and browser rejection)
 
 ## Design Highlights
 - Handler / Service / Client separation
