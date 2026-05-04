@@ -83,11 +83,6 @@ export default function App() {
       setError("Invalid address format. Please enter letters, numbers, and common address characters only.");
       return;
     }
-    if (hasSuggestQuery && hasSearchedSuggestions && suggestions.length === 0) {
-      setError("No results found for this address. Please refine the input.");
-      return;
-    }
-
     setLoading(true);
     try {
       const response = await resolveAddress(address);
