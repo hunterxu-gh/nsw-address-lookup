@@ -37,78 +37,20 @@ form label {
   margin-bottom: 8px;
 }
 
-.autocomplete {
-  position: relative;
-}
-
-form input {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid #9ca3af;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 6px;
-}
-
 .hint {
-  margin: 0 0 10px;
-  color: #4b5563;
-  font-size: 14px;
-}
-
-.suggestions {
-  list-style: none;
   margin: 0;
-  padding: 0;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #ffffff;
-  max-height: 220px;
-  overflow-y: auto;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 10;
-  box-shadow: 0 10px 25px rgba(17, 24, 39, 0.15);
+  color: #4b5563;
+  font-size: 13px;
 }
 
-.suggestion-item {
+.address-autocomplete {
   width: 100%;
-  text-align: left;
-  border-radius: 0;
-  background: #ffffff;
-  color: #111827;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 10px 12px;
-}
-
-.suggestion-item:hover {
-  background: #f3f4f6;
+  margin-bottom: 12px;
 }
 
 .actions {
   display: flex;
   gap: 10px;
-}
-
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-weight: 600;
-  cursor: pointer;
-  background: #0f766e;
-  color: #ffffff;
-}
-
-button[type="button"] {
-  background: #374151;
-}
-
-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
 }
 
 .error {

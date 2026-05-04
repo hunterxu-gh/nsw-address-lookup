@@ -1,3 +1,5 @@
+import { AutoComplete, Button, Input, Space, Spin } from "antd";
+
 type Props = {
   address: string;
   suggestions: string[];
@@ -28,39 +30,35 @@ export function AddressSearchForm({
       className="card"
     >
       <label htmlFor="address-input">Address</label>
-      <div className="autocomplete">
-        <input
+      <AutoComplete
+        value={address}
+        options={suggestions.map((item) => ({ value: item, label: item }))}
+        onSelect={(value) => onSelectSuggestion(value)}
+        onChange={(value) => onAddressChange(value)}
+        notFoundContent={
+          suggestionsLoading ? <Spin size="small" /> : <span className="hint">No matches</span>
+        }
+        dropdownMatchSelectWidth
+        className="address-autocomplete"
+      >
+        <Input
           id="address-input"
-          value={address}
-          onChange={(event) => onAddressChange(event.target.value)}
           placeholder="346 PANORAMA AVENUE BATHURST"
           disabled={loading}
           autoComplete="off"
+          size="large"
         />
-        {!loading && suggestions.length > 0 ? (
-          <ul className="suggestions" role="listbox">
-            {suggestions.map((item) => (
-              <li key={item}>
-                <button
-                  type="button"
-                  className="suggestion-item"
-                  onClick={() => onSelectSuggestion(item)}
-                >
-                  {item}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      {!loading && suggestionsLoading ? <p className="hint">Searching addresses...</p> : null}
+      </AutoComplete>
+
       <div className="actions">
-        <button type="submit" disabled={loading}>
-          {loading ? "Resolving..." : "Resolve"}
-        </button>
-        <button type="button" onClick={onUseSample} disabled={loading}>
-          Try Sample
-        </button>
+        <Space size={10}>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            Resolve
+          </Button>
+          <Button onClick={onUseSample} disabled={loading}>
+            Try Sample
+          </Button>
+        </Space>
       </div>
     </form>
   );
