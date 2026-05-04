@@ -15,6 +15,19 @@ function buildGeocodeUrl(address: string): string {
   const params = new URLSearchParams({
     where,
     outFields: "*",
+    resultRecordCount: "1",
+    f: "geojson",
+  });
+  return `${GEOCODED_BASE}?${params.toString()}`;
+}
+
+function buildGeocodeFuzzyUrl(address: string): string {
+  const escaped = address.replace(/'/g, "''");
+  const where = `UPPER(address) LIKE '%${escaped}%'`;
+  const params = new URLSearchParams({
+    where,
+    outFields: "*",
+    resultRecordCount: "5",
     f: "geojson",
   });
   return `${GEOCODED_BASE}?${params.toString()}`;
@@ -64,24 +77,33 @@ async function fetchJson(url: string): Promise<any> {
   }
 }
 
+function parseGeocodeFromFeature(feature: any): GeocodeResult | null {
+  const coordinates = feature?.geometry?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    return null;
+  }
+
+  const longitude = Number(coordinates[0]);
+  const latitude = Number(coordinates[1]);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    throw new UpstreamServiceError();
+  }
+
+  return { latitude, longitude };
+}
+
 export class NswSpatialServicesClient implements SpatialServicesClient {
   async geocodeAddress(address: string): Promise<GeocodeResult | null> {
-    const data = await fetchJson(buildGeocodeUrl(address));
-    const firstFeature = data?.features?.[0];
-    const coordinates = firstFeature?.geometry?.coordinates;
-
-    if (!Array.isArray(coordinates) || coordinates.length < 2) {
-      return null;
+    const exactData = await fetchJson(buildGeocodeUrl(address));
+    const exactFeature = exactData?.features?.[0];
+    const exactGeocode = parseGeocodeFromFeature(exactFeature);
+    if (exactGeocode) {
+      return exactGeocode;
     }
 
-    const longitude = Number(coordinates[0]);
-    const latitude = Number(coordinates[1]);
-
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      throw new UpstreamServiceError();
-    }
-
-    return { latitude, longitude };
+    const fuzzyData = await fetchJson(buildGeocodeFuzzyUrl(address));
+    const fuzzyFeature = fuzzyData?.features?.[0];
+    return parseGeocodeFromFeature(fuzzyFeature);
   }
 
   async getAdministrativeContext(

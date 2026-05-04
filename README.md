@@ -4,6 +4,7 @@ A lightweight full-stack assessment project that resolves a NSW address into coo
 
 ## Features
 - Address -> coordinates -> suburb + state electoral district
+- Geocoding lookup uses exact match first, then fuzzy fallback
 - Structured backend error model with stable error codes
 - React UI with loading, error, and result states
 - AWS Lambda-ready handler with CORS support for Function URL
