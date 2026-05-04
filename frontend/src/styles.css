@@ -46,6 +46,35 @@ form input {
   margin-bottom: 12px;
 }
 
+.hint {
+  margin: 0 0 10px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.suggestions {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  width: 100%;
+  text-align: left;
+  border-radius: 0;
+  background: #ffffff;
+  color: #111827;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.suggestion-item:hover {
+  background: #f3f4f6;
+}
+
 .actions {
   display: flex;
   gap: 10px;

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { resolveAddress } from "./api";
+import { useEffect, useState } from "react";
+import { resolveAddress, suggestAddresses } from "./api";
 import { AddressSearchForm } from "./components/AddressSearchForm";
 import { ErrorMessage } from "./components/ErrorMessage";
 import { ResultCard } from "./components/ResultCard";
@@ -10,8 +10,26 @@ const SAMPLE_ADDRESS = "346 PANORAMA AVENUE BATHURST";
 export default function App() {
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ResolveResponse | null>(null);
+
+  useEffect(() => {
+    if (address.trim().length < 3) {
+      setSuggestions([]);
+      return;
+    }
+
+    const timer = window.setTimeout(async () => {
+      setSuggestionsLoading(true);
+      const items = await suggestAddresses(address.trim().toUpperCase());
+      setSuggestions(items);
+      setSuggestionsLoading(false);
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [address]);
 
   async function onSubmit() {
     setError(null);
@@ -26,6 +44,7 @@ export default function App() {
     try {
       const data = await resolveAddress(address);
       setResult(data);
+      setSuggestions([]);
     } catch (submitError) {
       if (submitError instanceof Error) {
         setError(submitError.message);
@@ -46,8 +65,14 @@ export default function App() {
 
       <AddressSearchForm
         address={address}
+        suggestions={suggestions}
         loading={loading}
+        suggestionsLoading={suggestionsLoading}
         onAddressChange={setAddress}
+        onSelectSuggestion={(value) => {
+          setAddress(value);
+          setSuggestions([]);
+        }}
         onSubmit={onSubmit}
         onUseSample={() => setAddress(SAMPLE_ADDRESS)}
       />

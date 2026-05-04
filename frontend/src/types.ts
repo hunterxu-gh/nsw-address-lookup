@@ -14,3 +14,7 @@ export type ApiErrorResponse = {
     requestId: string;
   };
 };
+
+export type SuggestResponse = {
+  suggestions: string[];
+};

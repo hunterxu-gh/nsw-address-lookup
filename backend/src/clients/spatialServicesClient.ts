@@ -39,6 +39,20 @@ function buildGeocodeFuzzyUrl(address: string): string {
   return `${GEOCODED_BASE}?${params.toString()}`;
 }
 
+function buildSuggestUrl(query: string, limit: number): string {
+  const escaped = query.replace(/'/g, "''");
+  const where = `address LIKE '${escaped}%'`;
+  const params = new URLSearchParams({
+    where,
+    outFields: "address",
+    returnGeometry: "false",
+    resultRecordCount: String(limit),
+    orderByFields: "address ASC",
+    f: "json",
+  });
+  return `${GEOCODED_BASE}?${params.toString()}`;
+}
+
 function buildAdminUrl(
   baseUrl: string,
   longitude: number,
@@ -150,5 +164,19 @@ export class NswSpatialServicesClient implements SpatialServicesClient {
       suburb,
       stateElectoralDistrict,
     };
+  }
+
+  async suggestAddresses(query: string, limit: number): Promise<string[]> {
+    const safeLimit = Math.max(1, Math.min(limit, 10));
+    const data = await fetchJson(buildSuggestUrl(query, safeLimit), 3000);
+    const features = Array.isArray(data?.features) ? data.features : [];
+
+    return features
+      .map((feature: any) => {
+        const value =
+          feature?.attributes?.address ?? feature?.properties?.address;
+        return typeof value === "string" ? value : null;
+      })
+      .filter((value: string | null): value is string => value !== null);
   }
 }

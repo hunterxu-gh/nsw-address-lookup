@@ -19,6 +19,7 @@ export type BoundaryResult = {
 
 export interface SpatialServicesClient {
   geocodeAddress(address: string): Promise<GeocodeResult | null>;
+  suggestAddresses(query: string, limit: number): Promise<string[]>;
   getAdministrativeContext(
     latitude: number,
     longitude: number,

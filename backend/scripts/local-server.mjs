@@ -6,7 +6,11 @@ const port = Number(process.env.PORT || 3000);
 function parseQuery(url) {
   const parsed = new URL(url, `http://localhost:${port}`);
   const address = parsed.searchParams.get("address");
-  return address ? { address } : undefined;
+  const query = parsed.searchParams.get("query");
+  const output = {};
+  if (address) output.address = address;
+  if (query) output.query = query;
+  return Object.keys(output).length > 0 ? output : undefined;
 }
 
 const server = createServer(async (req, res) => {
@@ -16,7 +20,7 @@ const server = createServer(async (req, res) => {
   const event = {
     version: "2.0",
     routeKey: "$default",
-    rawPath: "/",
+    rawPath: new URL(req.url || "/", `http://localhost:${port}`).pathname,
     rawQueryString: (req.url || "").split("?")[1] || "",
     headers: req.headers,
     queryStringParameters: parseQuery(req.url || "/"),

@@ -17,6 +17,10 @@ class StubClient implements SpatialServicesClient {
     return this.geocodeResult;
   }
 
+  async suggestAddresses(): Promise<string[]> {
+    return [];
+  }
+
   async getAdministrativeContext(): Promise<Awaited<ReturnType<SpatialServicesClient["getAdministrativeContext"]>>> {
     return this.boundaryResult;
   }

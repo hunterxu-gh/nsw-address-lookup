@@ -36,8 +36,22 @@ export async function handler(
   }
 
   const requestId = getRequestId(event);
+  const path = event.rawPath || "/";
 
   try {
+    if (path === "/suggest") {
+      const query = event.queryStringParameters?.query;
+      if (!query || query.trim().length < 3) {
+        return response(200, { suggestions: [] });
+      }
+
+      const suggestions = await client.suggestAddresses(
+        query.trim().toUpperCase(),
+        8,
+      );
+      return response(200, { suggestions });
+    }
+
     const address = event.queryStringParameters?.address;
     if (!address || address.trim().length === 0) {
       throw new InvalidAddressInputError();

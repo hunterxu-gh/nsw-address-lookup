@@ -1,4 +1,4 @@
-import { ApiErrorResponse, ResolveResponse } from "./types";
+import { ApiErrorResponse, ResolveResponse, SuggestResponse } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000";
 
@@ -23,4 +23,16 @@ export async function resolveAddress(address: string): Promise<ResolveResponse> 
   }
 
   return (await response.json()) as ResolveResponse;
+}
+
+export async function suggestAddresses(query: string): Promise<string[]> {
+  const params = new URLSearchParams({ query });
+  const url = `${API_BASE_URL}/suggest?${params.toString()}`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    return [];
+  }
+
+  const body = (await response.json()) as SuggestResponse;
+  return Array.isArray(body.suggestions) ? body.suggestions : [];
 }
