@@ -12,6 +12,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [hasSearchedSuggestions, setHasSearchedSuggestions] = useState(false);
   const [skipSuggestOnce, setSkipSuggestOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorJson, setErrorJson] = useState<string | null>(null);
@@ -19,6 +20,15 @@ export default function App() {
   const [result, setResult] = useState<ResolveResponse | null>(null);
   const hasSuggestQuery = address.trim().length >= 3;
   const dropdownOpen = hasSuggestQuery && (suggestionsLoading || suggestions.length > 0);
+  const showNoResult =
+    hasSuggestQuery &&
+    hasSearchedSuggestions &&
+    !suggestionsLoading &&
+    suggestions.length === 0;
+
+  function isPlausibleAddress(input: string): boolean {
+    return /^[A-Za-z0-9\s\-/',.]+$/.test(input);
+  }
 
   useEffect(() => {
     if (skipSuggestOnce) {
@@ -28,6 +38,7 @@ export default function App() {
 
     if (address.trim().length < 3) {
       setSuggestions([]);
+      setHasSearchedSuggestions(false);
       return;
     }
 
@@ -38,10 +49,12 @@ export default function App() {
         const items = await suggestAddresses(address.trim().toUpperCase());
         if (active) {
           setSuggestions(items);
+          setHasSearchedSuggestions(true);
         }
       } catch {
         if (active) {
           setSuggestions([]);
+          setHasSearchedSuggestions(true);
         }
       } finally {
         if (active) {
@@ -64,6 +77,14 @@ export default function App() {
 
     if (!address.trim()) {
       setError("Please enter an address.");
+      return;
+    }
+    if (!isPlausibleAddress(address.trim())) {
+      setError("Invalid address format. Please enter letters, numbers, and common address characters only.");
+      return;
+    }
+    if (hasSuggestQuery && hasSearchedSuggestions && suggestions.length === 0) {
+      setError("No results found for this address. Please refine the input.");
       return;
     }
 
@@ -99,12 +120,14 @@ export default function App() {
         address={address}
         suggestions={suggestions}
         dropdownOpen={dropdownOpen}
+        showNoResult={showNoResult}
         loading={loading}
         suggestionsLoading={suggestionsLoading}
         onAddressChange={setAddress}
         onSelectSuggestion={(value) => {
           setAddress(value);
           setSuggestions([]);
+          setHasSearchedSuggestions(false);
           setSkipSuggestOnce(true);
         }}
         onSubmit={onSubmit}

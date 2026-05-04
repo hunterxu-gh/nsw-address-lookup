@@ -4,6 +4,7 @@ type Props = {
   address: string;
   suggestions: string[];
   dropdownOpen: boolean;
+  showNoResult: boolean;
   loading: boolean;
   suggestionsLoading: boolean;
   onAddressChange: (value: string) => void;
@@ -16,6 +17,7 @@ export function AddressSearchForm({
   address,
   suggestions,
   dropdownOpen,
+  showNoResult,
   loading,
   suggestionsLoading,
   onAddressChange,
@@ -34,13 +36,13 @@ export function AddressSearchForm({
       <label htmlFor="address-input">Address</label>
       <div className="input-row">
         <AutoComplete
-          open={dropdownOpen}
+          open={dropdownOpen || showNoResult}
           value={address}
           options={suggestions.map((item) => ({ value: item, label: item }))}
           onSelect={(value) => onSelectSuggestion(value)}
           onChange={(value) => onAddressChange(value)}
           notFoundContent={
-            suggestionsLoading ? <Spin size="small" /> : null
+            suggestionsLoading ? <Spin size="small" /> : showNoResult ? <span className="hint">No results found</span> : null
           }
           dropdownMatchSelectWidth
           className="address-autocomplete"
