@@ -7,7 +7,9 @@ import { UpstreamServiceError, UpstreamTimeoutError } from "../errors";
 
 const GEOCODED_BASE =
   "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Geocoded_Addressing_Theme/FeatureServer/1/query";
-const ADMIN_BASE =
+const ADMIN_SUBURB_BASE =
+  "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/2/query";
+const ADMIN_DISTRICT_BASE =
   "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/4/query";
 
 function buildGeocodeUrl(address: string): string {
@@ -37,17 +39,22 @@ function buildGeocodeFuzzyUrl(address: string): string {
   return `${GEOCODED_BASE}?${params.toString()}`;
 }
 
-function buildAdminUrl(longitude: number, latitude: number): string {
+function buildAdminUrl(
+  baseUrl: string,
+  longitude: number,
+  latitude: number,
+  outFields: string,
+): string {
   const params = new URLSearchParams({
     geometry: `${longitude},${latitude}`,
     geometryType: "esriGeometryPoint",
     inSR: "4326",
     spatialRel: "esriSpatialRelIntersects",
-    outFields: "*",
+    outFields,
     returnGeometry: "false",
-    f: "geoJSON",
+    f: "json",
   });
-  return `${ADMIN_BASE}?${params.toString()}`;
+  return `${baseUrl}?${params.toString()}`;
 }
 
 function getTimeoutMs(): number {
@@ -116,28 +123,31 @@ export class NswSpatialServicesClient implements SpatialServicesClient {
     latitude: number,
     longitude: number,
   ): Promise<BoundaryResult | null> {
-    const data = await fetchJson(buildAdminUrl(longitude, latitude));
-    const features = Array.isArray(data?.features) ? data.features : [];
-
-    if (features.length === 0) {
-      return null;
-    }
-
-    const stateElectoralDistrict = features[0]?.properties?.districtname;
-    const suburbFeature = features.find(
-      (feature: any) => typeof feature?.properties?.suburbname === "string",
+    const suburbData = await fetchJson(
+      buildAdminUrl(ADMIN_SUBURB_BASE, longitude, latitude, "suburbname"),
     );
-    const suburb = suburbFeature?.properties?.suburbname;
+    const districtData = await fetchJson(
+      buildAdminUrl(ADMIN_DISTRICT_BASE, longitude, latitude, "districtname"),
+    );
+
+    const suburb =
+      suburbData?.features?.[0]?.attributes?.suburbname ??
+      suburbData?.features?.[0]?.properties?.suburbname;
+    const stateElectoralDistrict =
+      districtData?.features?.[0]?.attributes?.districtname ??
+      districtData?.features?.[0]?.properties?.districtname;
 
     if (
+      typeof suburb !== "string" ||
+      suburb.length === 0 ||
       typeof stateElectoralDistrict !== "string" ||
       stateElectoralDistrict.length === 0
     ) {
-      throw new UpstreamServiceError();
+      return null;
     }
 
     return {
-      suburb: typeof suburb === "string" && suburb.length > 0 ? suburb : "UNKNOWN",
+      suburb,
       stateElectoralDistrict,
     };
   }
