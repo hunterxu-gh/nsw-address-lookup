@@ -14,21 +14,23 @@ function buildGeocodeUrl(address: string): string {
   const where = `address = '${address.replace(/'/g, "''")}'`;
   const params = new URLSearchParams({
     where,
-    outFields: "*",
+    outFields: "address",
+    returnGeometry: "true",
     resultRecordCount: "1",
-    f: "geojson",
+    f: "json",
   });
   return `${GEOCODED_BASE}?${params.toString()}`;
 }
 
 function buildGeocodeFuzzyUrl(address: string): string {
   const escaped = address.replace(/'/g, "''");
-  const where = `UPPER(address) LIKE '%${escaped}%'`;
+  const where = `address LIKE '${escaped}%'`;
   const params = new URLSearchParams({
     where,
-    outFields: "*",
-    resultRecordCount: "5",
-    f: "geojson",
+    outFields: "address",
+    returnGeometry: "true",
+    resultRecordCount: "1",
+    f: "json",
   });
   return `${GEOCODED_BASE}?${params.toString()}`;
 }
@@ -54,9 +56,9 @@ function getTimeoutMs(): number {
   return configured;
 }
 
-async function fetchJson(url: string): Promise<any> {
+async function fetchJson(url: string, timeoutMs = getTimeoutMs()): Promise<any> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), getTimeoutMs());
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, { signal: controller.signal });
@@ -78,13 +80,14 @@ async function fetchJson(url: string): Promise<any> {
 }
 
 function parseGeocodeFromFeature(feature: any): GeocodeResult | null {
-  const coordinates = feature?.geometry?.coordinates;
-  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+  const x = feature?.geometry?.x;
+  const y = feature?.geometry?.y;
+  if (typeof x !== "number" || typeof y !== "number") {
     return null;
   }
 
-  const longitude = Number(coordinates[0]);
-  const latitude = Number(coordinates[1]);
+  const longitude = Number(x);
+  const latitude = Number(y);
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
     throw new UpstreamServiceError();
   }
@@ -101,7 +104,8 @@ export class NswSpatialServicesClient implements SpatialServicesClient {
       return exactGeocode;
     }
 
-    const fuzzyData = await fetchJson(buildGeocodeFuzzyUrl(address));
+    const fuzzyTimeoutMs = Math.min(getTimeoutMs(), 3000);
+    const fuzzyData = await fetchJson(buildGeocodeFuzzyUrl(address), fuzzyTimeoutMs);
     const fuzzyFeature = fuzzyData?.features?.[0];
     return parseGeocodeFromFeature(fuzzyFeature);
   }
