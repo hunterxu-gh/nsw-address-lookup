@@ -61,13 +61,14 @@ cd backend
 npm install
 npm run typecheck
 npm run local:invoke
+npm run local:serve
 ```
 
 ### Frontend
 ```bash
 cd frontend
 npm install
-VITE_API_BASE_URL="<your_lambda_function_url_or_local_backend_url>" npm run dev
+VITE_API_BASE_URL="http://localhost:3000" npm run dev
 ```
 
 ## Deploy / Invoke Lambda
@@ -88,7 +89,7 @@ curl "https://<lambda-function-url>/?address=346%20PANORAMA%20AVENUE%20BATHURST"
 
 ## Testing
 - Backend unit tests cover resolver happy path and key not-found errors.
-- A local Lambda-style invoke script is available via `cd backend && npm run local:invoke`.
+- Local backend scripts are available via `cd backend && npm run local:invoke` (one-shot) and `cd backend && npm run local:serve` (HTTP endpoint for frontend).
 - Manual tests should cover:
   - Valid sample address
   - Missing/empty address
