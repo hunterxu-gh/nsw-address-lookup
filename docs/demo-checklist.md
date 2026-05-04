@@ -12,11 +12,29 @@
 3. Submit empty input and show clear validation error
 4. Submit unknown address and show backend `ADDRESS_NOT_FOUND` handling
 
-## Talking points
+## Design Highlights
 - Handler / Service / Client separation
 - Conservative normalization strategy
+- Address autocomplete (`/suggest`) to reduce exact-string mismatch risk
 - Stable error code contract
 - Upstream timeout handling for serverless reliability
+
+## Edge Case Examples
+- `INVALID_ADDRESS_INPUT` (400):
+  - Frontend: submit empty input
+  - Curl: `curl "http://localhost:3000/"`
+- `ADDRESS_NOT_FOUND` (404):
+  - Example address: `ZZZ UNKNOWN ROAD NOWHERE`
+  - Curl: `curl "http://localhost:3000/?address=ZZZ%20UNKNOWN%20ROAD%20NOWHERE"`
+- `BOUNDARY_NOT_FOUND` (404):
+  - Rare with valid NSW points; if hit, keep as discussion point instead of forced demo
+- `UPSTREAM_TIMEOUT` (504):
+  - Run backend with a very small timeout:
+  - `cd backend && UPSTREAM_TIMEOUT_MS=1 npm run local:serve`
+- `UPSTREAM_SERVICE_ERROR` (502):
+  - Temporarily break an upstream base URL in code for demo-only testing, then revert
+- `INTERNAL_ERROR` (500):
+  - Keep as fallback case explanation (unexpected unhandled runtime exceptions)
 
 ## Backup commands
 - Backend local invoke:

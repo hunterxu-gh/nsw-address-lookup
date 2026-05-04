@@ -1,5 +1,42 @@
 # Architecture
 
+## System Diagram (ASCII)
+```text
++------------------------------+
+| React UI (Vite)              |
+| - Address input              |
+| - Autocomplete dropdown      |
+| - Result / Error display     |
++---------------+--------------+
+                |
+                | GET /suggest?query=...
+                | GET /?address=...
+                v
++------------------------------+
+| Lambda Function URL          |
+| handler.ts                   |
++---------------+--------------+
+                |
+                v
++------------------------------+
+| AddressResolverService       |
+| - normalize input            |
+| - geocode -> boundaries      |
++---------------+--------------+
+                |
+                v
++------------------------------+
+| NswSpatialServicesClient     |
+| - timeout + parsing + map    |
++--------+---------------------+
+         | 
+         +--> Geocoded Addressing Theme API
+         |
+         +--> Administrative Boundaries API
+              - Layer 2 Suburb
+              - Layer 4 State Electoral District
+```
+
 ## High-level Flow
 1. User enters address in React UI.
 2. Frontend optionally calls `GET /suggest?query=<string>` for dropdown address suggestions.
