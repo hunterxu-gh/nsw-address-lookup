@@ -15,6 +15,8 @@ export default function App() {
   const [skipSuggestOnce, setSkipSuggestOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ResolveResponse | null>(null);
+  const dropdownOpen =
+    address.trim().length >= 3 && (suggestionsLoading || suggestions.length > 0);
 
   useEffect(() => {
     if (skipSuggestOnce) {
@@ -72,6 +74,7 @@ export default function App() {
       <AddressSearchForm
         address={address}
         suggestions={suggestions}
+        dropdownOpen={dropdownOpen}
         loading={loading}
         suggestionsLoading={suggestionsLoading}
         onAddressChange={setAddress}

@@ -1,60 +1,196 @@
 :root {
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
-  color: #111827;
-  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 50%, #f9fafb 100%);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #1f2937;
+  background: #f5f7fb;
 }
 
 body {
   margin: 0;
+  color: #1f2937;
+  background: radial-gradient(circle at top left, #f9fbff 0%, #f5f7fb 45%, #eef2f7 100%);
 }
 
 .container {
-  max-width: 760px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 32px 16px 64px;
+  padding: 32px 20px 64px;
 }
 
 header h1 {
   margin: 0;
+  color: #0f172a;
+  font-size: 32px;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 header p {
-  color: #374151;
-  margin-bottom: 20px;
+  margin: 12px 0 28px;
+  color: #475467;
+  font-size: 18px;
 }
 
 .card {
   background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 16px;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 28px rgba(16, 24, 40, 0.06);
 }
 
 form label {
   display: block;
+  margin-bottom: 10px;
+  color: #344054;
   font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.hint {
-  margin: 0;
-  color: #4b5563;
-  font-size: 13px;
 }
 
 .address-autocomplete {
   width: 100%;
-  margin-bottom: 12px;
 }
 
-.actions {
-  display: flex;
-  gap: 10px;
+.input-row {
+  margin-bottom: 20px;
+}
+
+.address-autocomplete .ant-input {
+  height: 28px;
+}
+
+.address-autocomplete .ant-input-affix-wrapper {
+  border-radius: 8px;
+}
+
+.address-autocomplete .ant-input-affix-wrapper:hover,
+.address-autocomplete .ant-input-outlined:hover {
+  border-color: #0f766e !important;
+}
+
+.address-autocomplete .ant-input-affix-wrapper:focus,
+.address-autocomplete .ant-input-affix-wrapper:focus-within,
+.address-autocomplete .ant-input-outlined:focus,
+.address-autocomplete .ant-input-outlined:focus-within {
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16) !important;
+}
+
+.actions .ant-btn {
+  border-radius: 8px;
+  height: 34px;
+  font-weight: 500;
+}
+
+.actions .teal-button {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+.actions .teal-button:hover,
+.actions .teal-button:focus {
+  background: #0d6761 !important;
+  border-color: #0d6761 !important;
+}
+
+.actions .ant-btn-default:hover,
+.actions .ant-btn-default:focus,
+.actions .ant-btn-default:active {
+  color: #0f766e !important;
+  border-color: #0f766e !important;
+}
+
+.result h2 {
+  margin: 0 0 16px;
+  color: #344054;
+  font-size: 18px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.result-item {
+  background: #f9fafb;
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.result-label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #667085;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.result-value {
+  margin: 0;
+  color: #101828;
+  font-size: 22px;
+  line-height: 1.2;
+  /* font-weight: 300; */
+  word-break: break-word;
+}
+
+.result-item:nth-child(3) .result-value,
+.result-item:nth-child(4) .result-value {
+  font-size: 18px;
 }
 
 .error {
-  border-color: #dc2626;
-  color: #991b1b;
-  background: #fef2f2;
+  border-color: #fecdca;
+  background: #fff6f5;
+}
+
+.error-title {
+  margin: 0 0 6px;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.error-message {
+  margin: 0;
+  color: #912018;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 12px 40px;
+  }
+
+  header h1 {
+    font-size: 42px;
+  }
+
+  header p {
+    font-size: 16px;
+  }
+
+  .result h2 {
+    font-size: 24px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result-value {
+    font-size: 20px;
+  }
+
+  .result-item:nth-child(3) .result-value,
+  .result-item:nth-child(4) .result-value {
+    font-size: 17px;
+  }
 }
