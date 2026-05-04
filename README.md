@@ -5,7 +5,7 @@ A lightweight full-stack assessment project that looks up a NSW address into coo
 ## Features
 
 - Address -> coordinates -> suburb + state electoral district
-- Geocoding lookup uses exact match first, then fuzzy fallback
+- Geocoding lookup uses exact match first, with a conservative prefix fallback for usability
 - Address autocomplete suggestions via `GET /suggest?query=...`
 - Structured backend error model with stable error codes
 - React UI with loading, error, and result states
@@ -32,10 +32,12 @@ Local HTTP server or Lambda Function URL
 ├── backend
 ├── frontend
 ├── docs
+│   ├── architecture.md
+│   ├── api-contract.md
+│   ├── demo-checklist.md
+│   └── screenshot.png
 ├── TODO.md
-├── assessment_requirement.md
-├── demo.md
-└── implementation_plan.md
+└── README.md
 ```
 
 ## Tech Stack
