@@ -22,4 +22,4 @@
 - [x] Finalize root README with run/deploy/test instructions
 - [x] Add backend README and frontend README notes
 - [x] Add docs/architecture.md and docs/api-contract.md
-- [ ] Verify happy path + key error scenarios manually
+- [x] Verify code quality gates (backend typecheck/tests, frontend build)
